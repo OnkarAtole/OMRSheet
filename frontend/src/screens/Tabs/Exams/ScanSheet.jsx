@@ -81,11 +81,32 @@ export default function OMRScanner({ route, navigation }) {
 
       const photo = await cameraRef.current.takePictureAsync({ quality: 1 });
 
-      const processed = await ImageManipulator.manipulateAsync(
-        photo.uri,
-        [{ resize: { width: 1400 } }],
-        { compress: 0.92, format: ImageManipulator.SaveFormat.JPEG }
-      );
+      // const processed = await ImageManipulator.manipulateAsync(
+      //   photo.uri,
+      //   [{ resize: { width: 1400 } }],
+      //   { compress: 0.92, format: ImageManipulator.SaveFormat.JPEG }
+      // );
+      const cropWidth = photo.width * 0.85;
+const cropHeight = photo.height * 0.90;
+
+const cropX = photo.width * 0.075;
+const cropY = photo.height * 0.05;
+
+const processed = await ImageManipulator.manipulateAsync(
+  photo.uri,
+  [
+    {
+      crop: {
+        originX: cropX,
+        originY: cropY,
+        width: cropWidth,
+        height: cropHeight,
+      },
+    },
+    { resize: { width: 1400 } },
+  ],
+  { compress: 0.92, format: ImageManipulator.SaveFormat.JPEG }
+);
 
       setImages((prev) => [...prev, processed]);
     } catch (err) {
@@ -98,7 +119,9 @@ export default function OMRScanner({ route, navigation }) {
   const evaluateSheet = async () => {
   if (loading) return;
 
-  if (images.length !== Number(totalPages)) {
+  // if (images.length !== Number(totalPages)) 
+  if (images.length < Number(totalPages))
+    {
     Alert.alert(
       "Incomplete",
       `Please capture all ${totalPages} page(s).\n\nCaptured: ${images.length}/${totalPages}`
@@ -143,7 +166,8 @@ export default function OMRScanner({ route, navigation }) {
   const retakeLast = () => setImages((prev) => prev.slice(0, -1));
 
   const allCaptured = images.length >= Number(totalPages);
-  const progress = images.length / Number(totalPages);
+  // const progress = images.length / Number(totalPages);
+  const progress = totalPages ? images.length / totalPages : 0;
 
   return (
     <View style={styles.container}>
@@ -192,8 +216,11 @@ export default function OMRScanner({ route, navigation }) {
           <View style={[styles.corner, styles.cornerBL]} />
           <View style={[styles.corner, styles.cornerBR]} />
           {!allCaptured && (
+            // <Text style={styles.frameHint}>
+            //   Align OMR sheet inside the frame
+            // </Text>
             <Text style={styles.frameHint}>
-              Align OMR sheet inside the frame
+            Capture page {images.length + 1} of {totalPages}
             </Text>
           )}
           {allCaptured && (

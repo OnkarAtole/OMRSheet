@@ -143,6 +143,7 @@ def get_exams(
             "exam_name": exam.exam_name,
             "exam_date": exam.exam_date,
             "exam_set": exam.exam_set,
+            "total_pages": exam.total_pages, 
             "class_name": exam.class_ref.classname,
             "student_count": student_count,
             "subjects": [

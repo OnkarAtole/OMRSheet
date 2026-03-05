@@ -167,12 +167,18 @@ export default function ExamDetails({ route, navigation }) {
         <TouchableOpacity
           style={styles.optionBox}
           onPress={() =>
+            // navigation.navigate("OMRScanner", {
+            //   examId: examData.id,
+            //   totalPages: examData.total_pages || 1, // adjust based on backend
+            // })
             navigation.navigate("OMRScanner", {
-              examId: examData.id,
-              totalPages: examData.total_pages || 1, // adjust based on backend
-            })
+  examId: examData.id,
+  examName: examData.exam_name,
+  totalPages: examData.total_pages || 1
+})
           }
         >
+          
           <View style={styles.circle} />
           <Text style={styles.optionText}>Scan Sheet</Text>
         </TouchableOpacity>
